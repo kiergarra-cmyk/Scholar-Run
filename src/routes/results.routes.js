@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { getTournamentResults } = require('../controllers/results.controller');
 
-// Define the results endpoint route
-router.get('/results', getTournamentResults);
+// Mounted at /api/v1/results in routes/index.js
+router.get('/', getTournamentResults);
 
 module.exports = router;

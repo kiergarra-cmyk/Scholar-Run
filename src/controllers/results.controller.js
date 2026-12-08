@@ -1,29 +1,13 @@
-const { TournamentSession, Host, SessionPlayer, Run } = require('../models');
+const resultsService = require('../services/results.service');
 
-async function getTournamentResults(req, res) {
+// GET /api/v1/results[?since=<ISO date>]
+// The X-Hub-Key check already ran in middlewares/hub-key.js.
+async function getTournamentResults(req, res, next) {
   try {
-    // Optional: Verify Hub API Key header if required by your project spec
-    const apiKey = req.headers['x-hub-key'];
-    if (apiKey !== process.env.HUB_API_KEY) {
-      return res.status(401).json({ error: 'Unauthorized: Invalid or missing API key' });
-    }
-
-    // Fetch closed/completed tournament sessions with related data
-    const results = await TournamentSession.findAll({
-      where: { status: 'CLOSED' },
-      include: [
-        { model: Host, attributes: ['host_id'] },
-        { model: SessionPlayer }
-      ]
-    });
-
-    return res.status(200).json({
-      success: true,
-      data: results
-    });
+    const results = await resultsService.listFinishedGames(req.query.since);
+    res.status(200).json({ results });
   } catch (error) {
-    console.error('Error fetching results:', error);
-    return res.status(500).json({ error: 'Internal Server Error' });
+    next(error);
   }
 }
 

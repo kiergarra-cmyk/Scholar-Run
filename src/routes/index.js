@@ -1,20 +1,23 @@
-﻿const { Router } = require('express');
-const router = Router();
+﻿// The single place that maps URLs to route files.
+const { Router } = require('express');
 const currentUser = require('../middlewares/current-user');
+const hubKey = require('../middlewares/hub-key');
 
-const healthRoutes = require('./health.routes');
-const authRoutes = require('./auth.routes');
-const sessionsRouter = require('./session.routes');
-const runsRoutes = require('./runs.routes');
-const leaderboardRoutes = require('./leaderboard.routes');
+const router = Router();
 
-router.use('/health', healthRoutes);
+// Open to everyone (or key-protected), so these come before currentUser.
+router.use('/health', require('./health.routes'));
+router.use('/game-info', require('./game-info.routes'));
+router.use('/results', hubKey, require('./results.routes'));
+
+// From here on, req.user says who is calling (or null).
 router.use(currentUser);
 
-router.use('/auth', authRoutes);
+router.use('/auth', require('./auth.routes'));
 router.use('/users', require('./user.routes'));
-router.use('/sessions', sessionsRouter);
-router.use('/runs', runsRoutes);
-router.use('/leaderboard', leaderboardRoutes);
+router.use('/sessions', require('./session.routes'));
+router.use('/runs', require('./runs.routes'));
+router.use('/leaderboard', require('./leaderboard.routes'));
 router.use('/question-sets', require('./question-sets.routes'));
+
 module.exports = router;
