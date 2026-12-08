@@ -11,3 +11,12 @@ Thumbs.db
 
 # logs
 *.log
+
+coverage/
+uploads/*/*
+!uploads/*/.gitkeep
+_fixed-ref/
+
+src-backup/
+_fixed-ref/
+tables.txt

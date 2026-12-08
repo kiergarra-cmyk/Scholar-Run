@@ -1,7 +1,7 @@
 const { Router } = require('express');
 const router = Router();
-const questionSetsController = require('../controllers/question-sets.controller');
+const { getGameInfo } = require('../controllers/game-info.controller');
 
-router.post('/', questionSetsController.createQuestionSet);
+router.get('/', getGameInfo);
 
 module.exports = router;

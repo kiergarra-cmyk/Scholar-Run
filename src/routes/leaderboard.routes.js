@@ -1,5 +1,8 @@
 const { Router } = require('express');
 const router = Router();
+const requireUser = require('../middlewares/require-user');
+
+router.use(requireUser());
 
 // GET /api/v1/sessions/:session_id/leaderboard
 router.get('/:session_id/leaderboard', async (req, res, next) => {

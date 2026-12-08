@@ -11,39 +11,23 @@ module.exports = {
         type: Sequelize.INTEGER
       },
       school_id: {
-        type: Sequelize.STRING,
+        type: Sequelize.STRING(20),
         unique: true,
-        allowNull: false
-      },
-      name: {
-        type: Sequelize.STRING,
         allowNull: false
       },
       full_name: {
-        type: Sequelize.STRING,
+        type: Sequelize.STRING(100),
         allowNull: false
       },
       role: {
-        type: Sequelize.STRING,
+        type: Sequelize.STRING(20),
         allowNull: false,
-        defaultValue: 'player'
+        defaultValue: 'PLAYER'
       },
       email: {
-        type: Sequelize.STRING,
+        type: Sequelize.STRING(255),
         unique: true,
         allowNull: false
-      },
-      password_hash: {
-        type: Sequelize.STRING,
-        allowNull: false
-      },
-      createdAt: {
-        allowNull: false,
-        type: Sequelize.DATE
-      },
-      updatedAt: {
-        allowNull: false,
-        type: Sequelize.DATE
       }
     });
   },

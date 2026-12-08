@@ -1,21 +1,26 @@
 const { Router } = require('express');
 const router = Router();
+const requireUser = require('../middlewares/require-user');
 const questionSetsController = require('../controllers/question-sets.controller');
+const { GameSession, QuestionSet, Question, Choice } = require('../models');
 
-router.post('/', questionSetsController.createQuestionSet);
-router.get('/', questionSetsController.getAllQuestionSets);
+router.use(requireUser());
 
-// GET /api/v1/sessions/:id/questions
+router.get('/', questionSetsController.list);
+router.get('/:id', questionSetsController.get);
+router.post('/', requireUser('HOST', 'ADMIN'), questionSetsController.create);
+router.patch('/:id', requireUser('HOST', 'ADMIN'), questionSetsController.update);
+router.delete('/:id', requireUser('HOST', 'ADMIN'), questionSetsController.remove);
+
+// Note: Because this router is mounted at /question-sets in src/routes/index.js,
+// this route is currently /question-sets/:id/questions (move to session.routes.js if you want /sessions/:id/questions).
 router.get('/:id/questions', async (req, res, next) => {
   try {
-    const sessionId = req.params.id;
-
-    // 1. Find the session and include its associated question set, questions, and choices
-    const session = await GameSession.findByPk(sessionId, {
+    const session = await GameSession.findByPk(req.params.id, {
       include: [
         {
           model: QuestionSet,
-          as: 'questionSet', // ensure your associations match your model definitions
+          as: 'questionSet',
           include: [
             {
               model: Question,
@@ -23,35 +28,43 @@ router.get('/:id/questions', async (req, res, next) => {
               include: [
                 {
                   model: Choice,
-                  as: 'choices'
-                  // Note: Make sure to exclude 'is_correct' if you want to prevent cheating!
-                }
-              ]
-            }
-          ]
-        }
-      ]
+                  as: 'choices',
+                  attributes: { exclude: ['is_correct'] },
+                },
+              ],
+            },
+          ],
+        },
+      ],
     });
 
     if (!session) {
       return res.status(404).json({
         error: {
           code: 'NOT_FOUND',
-          message: 'Game session not found.'
-        }
+          message: 'Game session not found.',
+        },
       });
     }
 
-    // 2. Return the questions payload
+    if (!session.questionSet) {
+      return res.status(404).json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'No question set linked to this session.',
+        },
+      });
+    }
+
     return res.status(200).json({
       status: 'success',
       data: {
         session_id: session.id,
-        questions: session.questionSet.questions
-      }
+        questions: session.questionSet.questions || [],
+      },
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 });
 

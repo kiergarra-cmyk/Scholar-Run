@@ -1,4 +1,14 @@
 module.exports = {
+  users_school_id_key: {
+    status: 409,
+    code: 'SCHOOL_ID_TAKEN',
+    message: 'That school ID is already registered.',
+  },
+  users_email_key: {
+    status: 409,
+    code: 'EMAIL_TAKEN',
+    message: 'That email is already registered.',
+  },
   uq_player_nickname: {
     status: 409,
     code: 'NICKNAME_TAKEN',
