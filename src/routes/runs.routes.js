@@ -1,5 +1,8 @@
 const { Router } = require('express');
 const router = Router();
+const requireUser = require('../middlewares/require-user');
+
+router.use(requireUser('PLAYER'));
 
 // POST /api/v1/runs/start
 router.post('/start', async (req, res, next) => {

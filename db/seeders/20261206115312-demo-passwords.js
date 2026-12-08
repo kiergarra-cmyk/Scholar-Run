@@ -1,13 +1,13 @@
 ﻿'use strict';
 
-const bcrypt = require('bcryptjs');
+const password = require('../../src/security/password');
 
 const DEMO_PASSWORD = 'ScholarPass123!';
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface) {
-    const hash = await bcrypt.hash(DEMO_PASSWORD, 10);
+    const hash = await password.hash(DEMO_PASSWORD);
 
     await queryInterface.bulkUpdate(
       'users',

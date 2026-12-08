@@ -49,8 +49,13 @@ This is my own build of my group's game concept. Every commit in this repository
 git clone https://github.com/kiergarra-cmyk/Scholar-Run.git(https://github.com/kiergarra-cmyk/Scholar-Run.git)
 cd Scholar-Run
 npm install
+```
+
 ## Demo accounts
 
 All seeded demo users without an existing password hash share the demo password:
 
 - **Password:** `ScholarPass123!`
+- **Player:** `2099-0001`
+- **Host:** `2099-0002`
+- **Admin:** `2099-0003`

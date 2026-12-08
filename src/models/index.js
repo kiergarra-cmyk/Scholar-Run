@@ -21,6 +21,7 @@ const loadModel = (modelPath) => {
 };
 
 // Load models safely
+const User = loadModel('./user');
 const GameSession = loadModel('./game-session');
 const Player = loadModel('./player');
 const QuestionSet = loadModel('./question-set');
@@ -54,6 +55,7 @@ module.exports = {
   sequelize,
   Sequelize,
   DataTypes,
+  User,
   GameSession,
   Player,
   QuestionSet,

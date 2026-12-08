@@ -1,10 +1,19 @@
-﻿const { unauthorized } = require('../errors/app-error');
+﻿const { unauthorized, forbidden } = require('../errors/app-error');
 
-function requireUser(req, res, next) {
-  if (!req.user) {
-    return next(unauthorized());
-  }
-  return next();
+function requireUser(...allowedRoles) {
+  return (req, res, next) => {
+    const user = req.user;
+
+    if (!user) {
+      return next(unauthorized());
+    }
+
+    if (allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
+      return next(forbidden());
+    }
+
+    return next();
+  };
 }
 
 module.exports = requireUser;

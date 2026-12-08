@@ -28,5 +28,3 @@ async function getTournamentResults(req, res) {
 }
 
 module.exports = { getTournamentResults };
-
-module.exports = { getResults };
