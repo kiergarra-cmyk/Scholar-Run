@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scholar Run</title>
+<style>body{font:16px system-ui;max-width:32rem;margin:auto;padding:1rem}input,button{font:inherit;padding:.6rem;margin:.25rem 0;width:100%;box-sizing:border-box}</style>
+<h1>Scholar Run</h1>
+<div id="join"><button id="host">Host a new game</button><input id="code" placeholder="6-digit game code"><input id="sid" placeholder="School ID (2024-0001)"><input id="nick" placeholder="Nickname"><button id="go">Join game</button></div>
+<div id="game"></div><p id="msg" role="status"></p><h2>Leaderboard</h2><ol id="board"></ol><button id="close" hidden>End game (host)</button>
+<script>
+const $ = (i) => document.getElementById(i);
+let token = sessionStorage.token, code = sessionStorage.code, host = sessionStorage.host;
+async function api(path, body) {
+  const r = await fetch('/api/v1' + path, { method: body ? 'POST' : 'GET', body: body && JSON.stringify(body),
+    headers: { 'Content-Type': 'application/json', 'X-Player-Token': token || '', 'X-Host-Token': host || '' } });
+  const d = await r.json();
+  if (!r.ok) { $('msg').textContent = d.error.message; throw new Error(d.error.message); }
+  return d;
+}
+const button = (text, fn) => Object.assign(document.createElement('button'), { textContent: text, onclick: fn });
+async function board() {
+  if (!code) return;
+  const rows = await api(`/sessions/${code}/leaderboard`);
+  $('board').replaceChildren(...rows.map((p) => Object.assign(document.createElement('li'), { textContent: `${p.nickname}: ${p.score}${p.completed ? ' ✓' : ''}` })));
+  $('close').hidden = !host;
+}
+async function show() {
+  if (!token) return board();
+  const s = await api('/run');
+  $('join').hidden = true;
+  const head = document.createElement('h3');
+  head.textContent = `Game ${s.code} · Energy ${s.energy} · Score ${s.score}`;
+  const text = s.over ? (s.completed ? 'Run completed!' : 'Run over.') : 'You are at the Admin Building or your last stop. Choose where to go:';
+  $('game').replaceChildren(head, text, ...s.locations.map((l) => button(`${l.name} (+${l.energy_reward} energy)`, () => {
+    $('game').replaceChildren(head, l.question_text, ...l.choices.map((c) => button(c.text, async () => {
+      const a = await api('/run/answer', { choice_id: c.id });
+      $('msg').textContent = a.correct ? 'Correct! +20' : 'Wrong. -1 energy';
+      show();
+    })));
+  })));
+  board();
+}
+$('host').onclick = async () => {
+  const s = await api('/sessions', {});
+  host = sessionStorage.host = s.host_token; code = sessionStorage.code = s.code;
+  $('code').value = code; $('msg').textContent = `Game code: ${code}. Players join with it. You can join too.`; board();
+};
+$('go').onclick = async () => {
+  code = sessionStorage.code = $('code').value.trim();
+  token = sessionStorage.token = (await api(`/sessions/${code}/players`, { school_id: $('sid').value, nickname: $('nick').value })).token;
+  $('msg').textContent = ''; show();
+};
+$('close').onclick = async () => { await api(`/sessions/${code}/close`, {}); $('msg').textContent = 'Game ended.'; show(); };
+if (code) $('code').value = code;
+show(); setInterval(board, 3000);
+</script>
