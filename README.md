@@ -49,3 +49,8 @@ This is my own build of my group's game concept. Every commit in this repository
 git clone https://github.com/kiergarra-cmyk/Scholar-Run.git(https://github.com/kiergarra-cmyk/Scholar-Run.git)
 cd Scholar-Run
 npm install
+## Playing the demo
+
+1. `npm install`, copy `.env.example` to `.env`, set your PostgreSQL password.
+2. `npm run db:create` (first time only), then `npm run db:reset`
+3. `npm start`, then open http://localhost:3001
